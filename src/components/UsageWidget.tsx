@@ -3,6 +3,7 @@ import styled from "styled-components";
 import { ProgressBar } from "./ProgressBar";
 import { UpgradePrompt } from "./UpgradePrompt";
 import { AccountData } from "../types";
+import { formatResetDate } from "../utils";
 
 interface UsageWidgetProps {
   title: string;
@@ -69,23 +70,6 @@ const PercentBadge = styled.span<{ $percentUsed: number }>`
   }};
 `;
 
-const formatDate = (dateString: string): string => {
-  try {
-    const date = new Date(dateString);
-    // Check if date is valid
-    if (isNaN(date.getTime())) {
-      return dateString;
-    }
-    return date.toLocaleDateString("en-US", {
-      year: "numeric",
-      month: "long",
-      day: "numeric",
-    });
-  } catch (error) {
-    return dateString;
-  }
-};
-
 export const UsageWidget: React.FC<UsageWidgetProps> = ({
   title,
   current,
@@ -110,7 +94,9 @@ export const UsageWidget: React.FC<UsageWidgetProps> = ({
     <WidgetCard>
       <WidgetHeader>
         <WidgetTitle>{title}</WidgetTitle>
-        {resetDate && <ResetDate>Resets on {formatDate(resetDate)}</ResetDate>}
+        {resetDate && (
+          <ResetDate>Resets on {formatResetDate(resetDate)}</ResetDate>
+        )}
       </WidgetHeader>
 
       <ProgressBar percentUsed={safePercent} />
