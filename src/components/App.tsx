@@ -1,5 +1,8 @@
-import React from 'react';
-import styled from 'styled-components';
+import React, { useEffect } from "react";
+import styled from "styled-components";
+import { UsageWidget } from "./UsageWidget";
+import { fetchAllData } from "../store/actions";
+import { useAppDispatch, useAppSelector } from "../store/hooks";
 
 const AppContainer = styled.div`
   min-height: 100vh;
@@ -32,7 +35,34 @@ const WidgetsContainer = styled.div`
   gap: 1.5rem;
 `;
 
+const LoadingMessage = styled.div`
+  text-align: center;
+  padding: 2rem;
+  font-size: 1rem;
+  color: #64748b;
+`;
+
+const ErrorMessage = styled.div`
+  background-color: #fef2f2;
+  border: 1px solid #fecaca;
+  border-radius: 8px;
+  padding: 1rem;
+  color: #dc2626;
+  text-align: center;
+`;
+
 function App() {
+  const dispatch = useAppDispatch();
+  const usageState = useAppSelector((state) => state.usage);
+  const accountState = useAppSelector((state) => state.account);
+
+  useEffect(() => {
+    dispatch(fetchAllData());
+  }, [dispatch]);
+
+  const isLoading = usageState.loading || accountState.loading;
+  const hasError = usageState.error || accountState.error;
+
   return (
     <AppContainer>
       <Header>
@@ -40,7 +70,37 @@ function App() {
       </Header>
       <MainContent>
         <WidgetsContainer id="usage-widgets-container">
-          {/* TODO: Build and mount UsageWidget components here */}
+          {isLoading && !usageState.data && (
+            <LoadingMessage>Loading usage data...</LoadingMessage>
+          )}
+
+          {hasError && (
+            <ErrorMessage>
+              {usageState.error || accountState.error}
+            </ErrorMessage>
+          )}
+
+          {usageState.data && accountState.data && (
+            <>
+              <UsageWidget
+                title="Contacts"
+                current={usageState.data.contacts.current}
+                limit={usageState.data.contacts.limit}
+                percentUsed={usageState.data.contacts.percentUsed}
+                accountData={accountState.data}
+                type="contacts"
+              />
+              <UsageWidget
+                title="Email Sends"
+                current={usageState.data.emailSends.remaining}
+                limit={usageState.data.emailSends.limit}
+                percentUsed={usageState.data.emailSends.percentUsed}
+                accountData={accountState.data}
+                resetDate={usageState.data.emailSends.resetDate}
+                type="emailSends"
+              />
+            </>
+          )}
         </WidgetsContainer>
       </MainContent>
     </AppContainer>
@@ -48,4 +108,3 @@ function App() {
 }
 
 export default App;
-
